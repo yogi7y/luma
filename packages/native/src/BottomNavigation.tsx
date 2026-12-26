@@ -11,6 +11,8 @@ export interface BottomNavigationProps<
   renderIcon: (option: T, color: string, selected: boolean) => ReactNode;
   action?: {
     label: string;
+    /** Diameter in points: small 56, medium (default) 66. */
+    size?: "small" | "medium";
     renderIcon: (color: string) => ReactNode;
     onPress: () => void;
   };
@@ -108,6 +110,7 @@ export function BottomNavigation<T extends string>({
   const press = useSpring(1, "snappy");
   const [width, setWidth] = useState(0);
   const index = options.indexOf(value);
+  const actionSize = action?.size === "small" ? 56 : 66;
   const itemWidth = width / options.length;
   const elevation = {
     shadowColor: c.shadow,
@@ -161,9 +164,9 @@ export function BottomNavigation<T extends string>({
           <Animated.View
             style={{
               ...elevation,
-              borderRadius: 33,
-              width: 66,
-              height: 66,
+              borderRadius: actionSize / 2,
+              width: actionSize,
+              height: actionSize,
               backgroundColor: c.brand,
               alignItems: "center",
               justifyContent: "center",
