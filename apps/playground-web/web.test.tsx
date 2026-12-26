@@ -64,7 +64,7 @@ it.each(themeNames)("maps every swatch and role in %s", (theme) => {
   const { ramps, groups } = colorGuide(theme);
   expect(ramps.flatMap((r) => r.swatches)).toHaveLength(22);
   expect(groups).toHaveLength(5);
-  expect(groups.flatMap((g) => g.items)).toHaveLength(30);
+  expect(groups.flatMap((g) => g.items)).toHaveLength(31);
   for (const role of groups.flatMap((g) => g.items)) {
     expect(role.color).toMatch(/^#[a-f0-9]{6}([a-f0-9]{2})?$/);
     expect(role.reference).toBeTruthy();

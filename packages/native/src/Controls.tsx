@@ -30,6 +30,7 @@ import {
   corners,
   textStyle,
 } from "./primitives";
+import { SelectionMarker } from "./SelectionMarker";
 
 type Toggle = {
   label: string;
@@ -204,11 +205,17 @@ export function SegmentedControl<T extends string>({
               minHeight: 44,
               justifyContent: "center",
               alignItems: "center",
-              padding: 6,
-              borderWidth: 2,
-              borderColor:
-                v === value ? c["selection-indicator"] : "transparent",
-              backgroundColor: v === value ? c["background-selected"] : c.soft,
+              paddingHorizontal: 8,
+              paddingTop: 6,
+              paddingBottom: 10,
+              backgroundColor: v === value ? c["selection-fill"] : c.soft,
+              ...(v === value && {
+                shadowColor: c.shadow,
+                shadowOffset: { width: 0, height: 1 },
+                shadowRadius: 2,
+                shadowOpacity: c.dark ? 0.24 : 0.1,
+                elevation: 2,
+              }),
               opacity: disabled ? 0.5 : 1,
             }}
           >
@@ -221,6 +228,7 @@ export function SegmentedControl<T extends string>({
             >
               {v}
             </Text>
+            {v === value && <SelectionMarker />}
           </Pressable>
         ))}
       </Stack>

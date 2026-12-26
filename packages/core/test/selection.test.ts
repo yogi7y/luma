@@ -15,14 +15,14 @@ function contrast(a: string, b: string) {
 }
 
 it.each(themeNames)(
-  "keeps selection outlines and labels readable in %s",
+  "keeps selection markers and labels readable in %s",
   (name) => {
     const c = palette(name);
-    const fill = c["background-selected"];
+    const fill = c["selection-fill"];
     for (const surface of [c.floating, c.soft, fill]) {
       expect(
         contrast(c["selection-indicator"], surface),
-        "Selection outline against " + surface,
+        "Selection marker against " + surface,
       ).toBeGreaterThanOrEqual(3);
     }
     expect(contrast(c["selection-content"], fill)).toBeGreaterThanOrEqual(4.5);

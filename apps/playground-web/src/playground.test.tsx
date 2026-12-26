@@ -261,7 +261,7 @@ describe.each(["Sage Light", "Rose Dark"])("%s", (theme) => {
     expect(screen.queryByText("Show all colors")).toBeNull();
     expect(screen.queryByLabelText("Expand colors")).toBeNull();
     expect(document.querySelectorAll(".cg .palette button")).toHaveLength(22);
-    expect(document.querySelectorAll(".cg [data-token]")).toHaveLength(30);
+    expect(document.querySelectorAll(".cg [data-token]")).toHaveLength(31);
     const themeSelect = screen.getByRole("combobox", { name: "Theme" });
     expect(themeSelect.tagName).toBe("INPUT");
     expect(screen.queryByLabelText("Clear Theme")).toBeNull();

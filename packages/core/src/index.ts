@@ -194,6 +194,7 @@ function tint(base: string, color: string, percent = 10) {
 }
 export function palette(name: Theme) {
   const t = themes[name];
+  const floating = t.dark ? tint(t.paper, t.soft, 200 / 3) : t.paper;
   const [danger, warn, info, good] = t.dark
     ? ["#ffa49b", "#ffd37e", "#94caff", "#8be0b7"]
     : ["#ad3029", "#825000", "#175b9c", "#116548"];
@@ -209,7 +210,8 @@ export function palette(name: Theme) {
     focus: t.brand,
     shadow: "#000000",
     raised: t.dark ? tint(t.paper, t.soft, 100 / 3) : t.paper,
-    floating: t.dark ? tint(t.paper, t.soft, 200 / 3) : t.paper,
+    floating,
+    "selection-fill": tint(floating, t.brand, 20),
     overlay: t.dark ? t.soft : t.paper,
     "background-elevated": t.paper,
     "background-selected": tint(t.paper, t.brand),
@@ -310,6 +312,12 @@ const groups = {
       "Action 10%",
     ],
     [
+      "selection-fill",
+      "Selection fill",
+      "Tints the active tab or segment behind its marker.",
+      "Action 20%",
+    ],
+    [
       "background-hover",
       "Hover surface",
       "Highlights the item under the pointer.",
@@ -323,12 +331,12 @@ const groups = {
     [
       "selection-indicator",
       "Selection indicator",
-      "Outlines the selected option and colors its icon.",
+      "Marks the selected option with a short line.",
     ],
     [
       "selection-content",
       "Selected text",
-      "Keeps labels readable on selected options.",
+      "Keeps icons and labels readable on selected options.",
     ],
     ["line", "Control border", "Outlines fields and controls."],
     ["edge", "Divider", "Separates rows and sections."],

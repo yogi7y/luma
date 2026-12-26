@@ -118,7 +118,7 @@ for (const theme of ["Sage Light", "Rose Dark"] as const) {
       expect(screen.getAllByRole("tab")).toHaveLength(3);
       expect(screen.getByText("Today")).toBeTruthy();
       expect(screen.getByTestId("Today").dataset.color).toBe(
-        palette(theme).brand,
+        palette(theme)["selection-content"],
       );
       expect(screen.getByTestId("add").dataset.color).toBe(palette(theme).on);
       fireEvent.click(screen.getByRole("button", { name: "Add task" }));

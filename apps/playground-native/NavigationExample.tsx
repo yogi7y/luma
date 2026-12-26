@@ -35,9 +35,11 @@ function Example({
         value={options.includes(value) ? value : "Home"}
         onChange={select}
         variant={labeled ? "labeled" : "icon-only"}
-        renderIcon={(name, color) => {
+        renderIcon={(name, color, selected) => {
           const Icon = icons[name];
-          return <Icon size={22} color={color} />;
+          return (
+            <Icon size={22} color={color} strokeWidth={selected ? 2.5 : 1.75} />
+          );
         }}
         action={
           onAction

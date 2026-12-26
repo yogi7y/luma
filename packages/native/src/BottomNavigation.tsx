@@ -2,12 +2,13 @@ import React, { useEffect, useState, type ReactNode } from "react";
 import { Animated, I18nManager, Pressable, View } from "react-native";
 import type { ChoiceProps } from "@luma/core";
 import { corners, Text, useColors, useSpring } from "./primitives";
+import { SelectionMarker } from "./SelectionMarker";
 
 export interface BottomNavigationProps<
   T extends string,
 > extends ChoiceProps<T> {
   variant?: "labeled" | "icon-only";
-  renderIcon: (option: T, color: string) => ReactNode;
+  renderIcon: (option: T, color: string, selected: boolean) => ReactNode;
   action?: {
     label: string;
     renderIcon: (color: string) => ReactNode;
@@ -30,12 +31,12 @@ function Selection({ index, width }: { index: number; width: number }) {
         bottom: 0,
         width,
         ...corners(30),
-        borderWidth: 2,
-        borderColor: c["selection-indicator"],
-        backgroundColor: c["background-selected"],
+        backgroundColor: c["selection-fill"],
         transform: [{ translateX: slide.value }],
       }}
-    />
+    >
+      <SelectionMarker />
+    </Animated.View>
   );
 }
 
@@ -72,7 +73,8 @@ function Destination({
         style={{
           alignItems: "center",
           gap: 2,
-          paddingVertical: 6,
+          paddingTop: 6,
+          paddingBottom: 10,
           transform: [{ scale: press.value }],
         }}
       >
@@ -140,7 +142,8 @@ export function BottomNavigation<T extends string>({
               labeled={variant === "labeled"}
               icon={renderIcon(
                 option,
-                option === value ? c["selection-indicator"] : c.mute,
+                option === value ? c["selection-content"] : c.mute,
+                option === value,
               )}
               onPress={() => onChange(option)}
             />

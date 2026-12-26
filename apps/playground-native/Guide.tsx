@@ -259,7 +259,10 @@ const guides: Record<keyof typeof rules, Guide> = {
     "Switch between three or four destinations. The optional action runs without changing the selected tab.",
     [
       ...choice,
-      ["renderIcon", "(option: T, color: string) => ReactNode"],
+      [
+        "renderIcon",
+        "(option: T, color: string, selected: boolean) => ReactNode",
+      ],
       ["variant", "labeled | icon-only", "labeled"],
       [
         "action",
@@ -275,9 +278,9 @@ const icons = { Home: House, Search, Profile: UserRound };
   options={["Home", "Search", "Profile"]}
   value={page}
   onChange={setPage}
-  renderIcon={(name, color) => {
+  renderIcon={(name, color, selected) => {
     const Icon = icons[name];
-    return <Icon size={22} color={color} />;
+    return <Icon size={22} color={color} strokeWidth={selected ? 2.5 : 1.75} />;
   }}
   action={{
     label: "Add item",
