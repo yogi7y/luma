@@ -10,7 +10,8 @@ import {
   fireEvent,
 } from "@testing-library/react";
 import { Clipboard, Keyboard, useWindowDimensions } from "react-native";
-import { writeLocal } from "../storage";
+import { readLocal, writeLocal } from "../storage";
+import { themeNames } from "@luma/core";
 import App from "../App";
 
 vi.mock("expo-file-system", () => {
@@ -174,16 +175,19 @@ vi.mock("react-native", () => {
       children,
       onPress,
       accessibilityLabel,
+      testID,
       accessibilityState,
       disabled,
     }: PropsWithChildren<{
       onPress: () => void;
       accessibilityLabel?: string;
+      testID?: string;
       accessibilityState?: { selected?: boolean };
       disabled?: boolean;
     }>) => (
       <button
         aria-label={accessibilityLabel}
+        data-testid={testID}
         aria-pressed={accessibilityState?.selected}
         disabled={disabled}
         onClick={onPress}
@@ -233,11 +237,56 @@ function tap(name: string) {
 for (const theme of ["Sage Light", "Rose Dark"]) {
   function mount() {
     render(<App />);
-    if (theme === "Rose Dark") tap(theme);
-    expect(
-      screen.getByLabelText(theme === "Rose Dark" ? "Sage Light" : "Rose Dark"),
-    ).toBeTruthy();
+    if (theme === "Rose Dark") {
+      tap("Change theme");
+      tap(theme);
+    }
+    expect(screen.getByLabelText("Change theme")).toBeTruthy();
   }
+  it("dismisses only the top overlay on a backdrop tap in " + theme, () => {
+    mount();
+    tap("Bottom navigation");
+    tap("Four");
+    tap("Bottom navigation info");
+    fireEvent.click(current().getByTestId("overlay-backdrop"));
+    expect(current().queryByText("Props")).toBeNull();
+    tap("Change theme");
+    fireEvent.click(current().getByTestId("overlay-backdrop"));
+    expect(current().queryByLabelText("Search Change theme")).toBeNull();
+    expect(current().getAllByLabelText("Saved")).toHaveLength(2);
+    fireEvent.click(current().getAllByLabelText("Add item")[0]);
+    expect(current().getByLabelText("Close")).toBeTruthy();
+    fireEvent.click(current().getByTestId("overlay-backdrop"));
+    expect(current().getAllByLabelText("Saved")).toHaveLength(2);
+  });
+  it(
+    "shows both navigation styles with a shared destination count in " + theme,
+    () => {
+      mount();
+      tap("Bottom navigation");
+      expect(current().getByText("Icons only")).toBeTruthy();
+      expect(current().getByText("Icons and text")).toBeTruthy();
+      expect(current().getAllByLabelText("Home")).toHaveLength(2);
+      expect(current().queryByLabelText("Saved")).toBeNull();
+      tap("Four");
+      expect(current().getAllByLabelText("Saved")).toHaveLength(2);
+      const search = current().getAllByLabelText("Search");
+      fireEvent.click(search[1]);
+      expect(search.map((b) => b.getAttribute("aria-pressed"))).toEqual([
+        "false",
+        "true",
+      ]);
+      const actions = current().getAllByLabelText("Add item");
+      expect(actions).toHaveLength(2);
+      fireEvent.click(actions[1]);
+      tap("Close");
+      tap("Primary action");
+      tap("Three");
+      expect(current().queryByLabelText("Add item")).toBeNull();
+      expect(current().queryByLabelText("Saved")).toBeNull();
+      expect(search[1].getAttribute("aria-pressed")).toBe("true");
+    },
+  );
   it("plays motion examples and copies a color in " + theme, () => {
     mount();
     tap("Motion");
@@ -646,17 +695,24 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     act(() => vi.advanceTimersByTime(3000));
     expect(current().getByText("8 files loaded")).toBeTruthy();
   });
-  it("persists a searchable theme choice in " + theme, () => {
-    mount();
-    tap("Theme");
-    fireEvent.change(current().getByLabelText("Search Theme"), {
-      target: { value: "Graphite" },
-    });
-    tap("Graphite Light");
-    cleanup();
-    render(<App />);
-    expect(screen.getByText("Graphite Light")).toBeTruthy();
-  });
+  it(
+    "offers every theme without resetting the selected tab in " + theme,
+    () => {
+      mount();
+      expect(screen.queryByLabelText("Theme")).toBeNull();
+      tap("Bottom navigation");
+      tap("Four");
+      fireEvent.click(current().getAllByLabelText("Saved")[0]);
+      tap("Change theme");
+      for (const name of themeNames)
+        expect(current().getByText(name)).toBeTruthy();
+      tap("Graphite Light");
+      expect(
+        current().getAllByLabelText("Saved")[0].getAttribute("aria-pressed"),
+      ).toBe("true");
+      expect(readLocal("theme")).toBe(JSON.stringify("Graphite Light"));
+    },
+  );
   it(
     "copies a full source file while keeping the chart period in " + theme,
     () => {
@@ -932,17 +988,13 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
         expect(title.parentElement?.dataset.direction).toBe("column");
         tap("Dropdown info");
         const close = () => current().getByRole("button", { name: "Close" });
-        for (const action of ["Expand", "Collapse"]) {
-          const button = current().getByRole("button", { name: action });
-          const actions = button.parentElement!.parentElement!;
-          expect(actions.dataset.direction).toBe("column");
-          expect(actions.contains(close())).toBe(true);
-          expect(close().closest("[data-scroll]")).toBeNull();
-          expect(
-            current().getByText("Dropdown").closest("[data-scroll]"),
-          ).toBeTruthy();
-          tap(action);
-        }
+        expect(current().queryByText(/^(Expand|Collapse|Close)$/)).toBeNull();
+        expect(close().closest("[data-scroll]")).toBeNull();
+        expect(
+          current().getByText("Dropdown").closest("[data-scroll]"),
+        ).toBeTruthy();
+        tap("Resize sheet");
+        tap("Resize sheet");
         tap("Close");
         tap("City");
         fireEvent.change(current().getByLabelText("Search City"), {

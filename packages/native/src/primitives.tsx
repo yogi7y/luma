@@ -17,7 +17,7 @@ import {
   Figtree_700Bold,
   useFonts,
 } from "@expo-google-fonts/figtree";
-import { ChevronRight, LoaderCircle } from "lucide-react-native";
+import { ChevronRight, LoaderCircle, X } from "lucide-react-native";
 import {
   AccessibilityInfo,
   KeyboardAvoidingView,
@@ -559,6 +559,39 @@ type Overlay = PropsWithChildren<{
   title: string;
   onClose: () => void;
 }>;
+function Backdrop({ onClose }: Pick<Overlay, "onClose">) {
+  return (
+    <Pressable
+      testID="overlay-backdrop"
+      accessible={false}
+      importantForAccessibility="no"
+      style={StyleSheet.absoluteFill}
+      onPress={onClose}
+    />
+  );
+}
+
+function CloseIcon({ onClose }: Pick<Overlay, "onClose">) {
+  const c = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Close"
+      onPress={onClose}
+      style={({ pressed }) => ({
+        width: 44,
+        height: 44,
+        alignItems: "center",
+        justifyContent: "center",
+        ...corners(22),
+        backgroundColor: pressed ? c.soft : "transparent",
+      })}
+    >
+      <X color={c.ink} size={22} />
+    </Pressable>
+  );
+}
+
 export function Dialog({ visible, title, onClose, children }: Overlay) {
   const c = useColors();
   const spaciousText = useWindowDimensions().fontScale >= 2;
@@ -583,6 +616,7 @@ export function Dialog({ visible, title, onClose, children }: Overlay) {
           backgroundColor: c["overlay-scrim"],
         }}
       >
+        <Backdrop onClose={onClose} />
         <Stack
           style={{
             ...corners(24),
@@ -591,7 +625,16 @@ export function Dialog({ visible, title, onClose, children }: Overlay) {
             maxHeight: spaciousText ? "90%" : "85%",
           }}
         >
-          {!spaciousText && heading}
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "flex-end",
+            }}
+          >
+            {!spaciousText && <View style={{ flex: 1 }}>{heading}</View>}
+            <CloseIcon onClose={onClose} />
+          </View>
           <ScrollView
             contentContainerStyle={{ gap: 8 }}
             keyboardShouldPersistTaps="handled"
@@ -599,7 +642,6 @@ export function Dialog({ visible, title, onClose, children }: Overlay) {
             {spaciousText && heading}
             {children}
           </ScrollView>
-          <Button onPress={onClose}>Close</Button>
         </Stack>
       </KeyboardAvoidingView>
     </Modal>
@@ -710,6 +752,7 @@ export function Canvas({
           onLayout={(e) => resize(e.nativeEvent.layout.height)}
           style={{ flex: 1, justifyContent: "flex-end" }}
         >
+          <Backdrop onClose={onClose} />
           <Animated.View
             style={{
               maxHeight: fitted,
@@ -723,29 +766,34 @@ export function Canvas({
             <View onLayout={(e) => measure(e.nativeEvent.layout.height)}>
               <View
                 {...pan.panHandlers}
-                style={{ alignItems: "center", paddingVertical: 16, gap: 10 }}
+                style={{ alignItems: "center", paddingTop: 6 }}
               >
-                <View
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Resize sheet"
+                  accessibilityState={{ expanded }}
+                  onPress={() => settle(!expanded)}
                   style={{
-                    width: 40,
-                    height: 4,
-                    borderRadius: 2,
-                    backgroundColor: c.edge,
+                    width: 84,
+                    height: 44,
+                    alignItems: "center",
+                    justifyContent: "center",
                   }}
-                />
+                >
+                  <View
+                    style={{
+                      width: 40,
+                      height: 4,
+                      borderRadius: 2,
+                      backgroundColor: c.edge,
+                    }}
+                  />
+                </Pressable>
                 {!stacked && titleView}
               </View>
-              <Stack
-                gap={stacked ? 4 : 12}
-                style={{ flexDirection: stacked ? "column" : "row" }}
-              >
-                <Button variant="secondary" onPress={() => settle(!expanded)}>
-                  {expanded ? "Collapse" : "Expand"}
-                </Button>
-                <Button variant="quiet" onPress={onClose}>
-                  Close
-                </Button>
-              </Stack>
+              <View style={{ position: "absolute", top: 6, right: 0 }}>
+                <CloseIcon onClose={onClose} />
+              </View>
             </View>
             <ScrollView
               ref={scroll}

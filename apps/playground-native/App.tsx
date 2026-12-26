@@ -1,4 +1,5 @@
 import { CommandPalette, entries } from "./CommandPalette";
+import { NavigationExample } from "./NavigationExample";
 import { ViewCode } from "./ViewCode";
 import { applications } from "./Applications";
 import { readLocal, writeLocal } from "./storage";
@@ -29,8 +30,6 @@ import {
 import {
   ChevronLeft,
   Info,
-  Sun,
-  Moon,
   Type,
   Palette,
   Space,
@@ -53,7 +52,6 @@ import {
 import {
   Theme,
   themeNames,
-  themes,
   spacing,
   radii,
   defaultRadius,
@@ -105,6 +103,7 @@ const components = {
   Field: TextCursorInput,
   "Currency field": Banknote,
   Tabs: PanelsTopLeft,
+  "Bottom navigation": PanelBottom,
   Status: CircleCheck,
   Dialog: MessageSquare,
   Canvas: PanelBottom,
@@ -124,28 +123,19 @@ export default function App() {
       themeNames.find((name) => JSON.stringify(name) === saved) ?? "Sage Light"
     );
   });
-  function choose(theme: Theme) {
-    setTheme(theme);
-    writeLocal("theme", theme);
+  function choose(next: Theme) {
+    setTheme(next);
+    writeLocal("theme", next);
   }
   return (
     <SafeAreaProvider>
       <LumaProvider theme={theme}>
-        <Gallery
-          choose={choose}
-          toggle={() => choose(themes[theme].dark ? "Sage Light" : "Rose Dark")}
-        />
+        <Gallery choose={choose} />
       </LumaProvider>
     </SafeAreaProvider>
   );
 }
-function Gallery({
-  toggle,
-  choose,
-}: {
-  toggle: () => void;
-  choose: (theme: Theme) => void;
-}) {
+function Gallery({ choose }: { choose: (theme: Theme) => void }) {
   const theme = useTheme();
   const [inspecting, inspect] = useState(false);
   const backAction = React.useRef<(() => void) | null>(null);
@@ -213,17 +203,20 @@ function Gallery({
       AccessibilityInfo.sendAccessibilityEvent(info.current, "focus");
     }
   };
-  const c = useColors(),
-    Icon = c.dark ? Sun : Moon;
+  const c = useColors();
   const action = (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={c.dark ? "Sage Light" : "Rose Dark"}
-      style={{ padding: 12 }}
-      onPress={toggle}
-    >
-      <Icon color={c.brand} size={22} />
-    </Pressable>
+    <Dropdown
+      label="Change theme"
+      value={theme}
+      options={themeNames}
+      clearable={false}
+      onChange={(value) => value && choose(value)}
+      trigger={
+        <View style={{ padding: 12 }}>
+          <Palette size={22} color={c.brand} />
+        </View>
+      }
+    />
   );
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: c.desk }}>
@@ -236,13 +229,6 @@ function Gallery({
           gap: 28,
         }}
       >
-        <Dropdown
-          label="Theme"
-          value={theme}
-          options={themeNames}
-          onChange={(value) => value && choose(value)}
-          clearable={false}
-        />
         {Object.entries(sections).map(([title, rows]) => (
           <Stack key={title} gap={12}>
             <Text kind="heading-md" accessibilityRole="header">
@@ -271,31 +257,57 @@ function Gallery({
             <SafeAreaView
               style={{
                 flex: 1,
-                backgroundColor: page === "Elevation" ? c.desk : c.paper,
+                backgroundColor:
+                  page === "Elevation" || page === "Bottom navigation"
+                    ? c.desk
+                    : c.paper,
               }}
             >
-              {page === "Command Palette" ? (
-                <CommandPalette open={open} backAction={backAction} />
-              ) : application ? (
-                <application.Demo back={() => open("")} />
-              ) : page in patterns ? (
-                <PatternScreen name={page} back={() => open("")} />
+              {application || page in patterns || page === "Command Palette" ? (
+                <>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "flex-end",
+                      paddingHorizontal: 8,
+                    }}
+                  >
+                    <View style={{ width: 46, height: 46 }}>
+                      <ViewCode key={page} name={page} inline />
+                    </View>
+                    {action}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    {page === "Command Palette" ? (
+                      <CommandPalette open={open} backAction={backAction} />
+                    ) : application ? (
+                      <application.Demo back={() => open("")} />
+                    ) : (
+                      <PatternScreen name={page} back={() => open("")} />
+                    )}
+                  </View>
+                </>
               ) : (
                 <>
                   <ScreenHeader
                     onTitlePress={showInfo}
                     title={page}
+                    actionWidth={92}
                     trailing={
-                      <Pressable
-                        accessibilityRole="button"
-                        focusable
-                        ref={info}
-                        accessibilityLabel={page + " info"}
-                        onPress={showInfo}
-                        style={{ padding: 12 }}
-                      >
-                        <Info size={22} color={c.brand} />
-                      </Pressable>
+                      <View style={{ flexDirection: "row" }}>
+                        <Pressable
+                          accessibilityRole="button"
+                          focusable
+                          ref={info}
+                          accessibilityLabel={page + " info"}
+                          onPress={showInfo}
+                          style={{ padding: 12 }}
+                        >
+                          <Info size={22} color={c.brand} />
+                        </Pressable>
+                        {action}
+                      </View>
                     }
                     leading={
                       <Pressable
@@ -328,23 +340,11 @@ function Gallery({
                     bottomInset={insets.bottom}
                     title={page}
                   >
-                    <Stack gap={24}>
-                      <GuideContent name={page as GuideName} />
-                      <Button variant="secondary" onPress={toggle}>
-                        {c.dark
-                          ? "Switch to Sage Light"
-                          : "Switch to Rose Dark"}
-                      </Button>
-                    </Stack>
+                    <GuideContent name={page as GuideName} />
                   </Canvas>
+                  <ViewCode key={"code-" + page} name={page} />
                 </>
               )}
-              <ViewCode
-                key={page}
-                name={page}
-                theme={application ? theme : undefined}
-                chooseTheme={choose}
-              />
             </SafeAreaView>
           </SafeAreaProvider>
         </Modal>
@@ -361,6 +361,7 @@ function Detail({
 }) {
   const c = useColors(),
     guide = colorGuide(useTheme());
+  if (name === "Bottom navigation") return <NavigationExample />;
   if (name in more) return <MoreExamples name={name} open={open} />;
   if (name in charts) return <ChartExample name={name} />;
   if (name === "Icons") return <IconGallery />;

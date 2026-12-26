@@ -17,6 +17,7 @@ import {
 import { Button, Field, Text, Stack, corners, useColors } from "@luma/native";
 import { commandScore } from "@luma/core";
 import {
+  PanelBottom,
   PanelsTopLeft,
   ToggleRight,
   MousePointerClick,
@@ -46,6 +47,7 @@ export const entries = [
   ["Create a project", "Pattern", "patterns/create-a-project", FlowFolderPlus],
   ["Button", "Component", "buttons", MousePointerClick],
   ["Switch", "Component", "switch", ToggleRight],
+  ["Bottom navigation", "Component", "bottom-navigation", PanelBottom],
   ["Tabs", "Component", "tabs", PanelsTopLeft],
 ] as const;
 const favorites = new Set<string>();

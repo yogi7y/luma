@@ -270,6 +270,13 @@ for (const platform of ["web", "native"]) {
       "primitives",
       "App",
     );
+    const marker = pkg + "src/SelectionMarker.tsx";
+    register("Bottom navigation", [
+      pkg + "src/BottomNavigation.tsx",
+      "NavigationExample.tsx",
+      marker,
+    ]);
+    register("Segmented control", [...map["Segmented control"], marker]);
     component("Card", "primitives", "Examples");
     component("Toast|Callout", "Feedback", "Examples");
     component(
