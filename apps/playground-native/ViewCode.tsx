@@ -1,4 +1,3 @@
-import { themeNames, type Theme } from "@luma/core";
 import React, { useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -9,7 +8,7 @@ import {
   View,
   Text as NativeText,
 } from "react-native";
-import { CodeXml, Palette } from "lucide-react-native";
+import { CodeXml } from "lucide-react-native";
 import {
   Button,
   SidePanel,
@@ -60,17 +59,7 @@ function CodeBlock({ code }: { code: string }) {
     />
   );
 }
-export function ViewCode({
-  name,
-  theme,
-  inline,
-  chooseTheme,
-}: {
-  name: string;
-  theme?: Theme;
-  inline?: boolean;
-  chooseTheme?: (value: Theme) => void;
-}) {
+export function ViewCode({ name, inline }: { name: string; inline?: boolean }) {
   const c = useColors(),
     insets = useSafeAreaInsets(),
     options = examples[name];
@@ -132,35 +121,6 @@ export function ViewCode({
         >
           <CodeXml size={20} color={c.brand} />
         </Pressable>
-      )}
-      {theme && !keyboard && (
-        <View
-          style={{ position: "absolute", right: 72, bottom: 16, elevation: 4 }}
-        >
-          <Dropdown
-            label="Change theme"
-            clearable={false}
-            value={theme}
-            options={themeNames}
-            onChange={(v) => v && chooseTheme?.(v)}
-            trigger={
-              <View
-                style={{
-                  width: 46,
-                  height: 46,
-                  ...corners(18),
-                  alignItems: "center",
-                  justifyContent: "center",
-                  borderWidth: 1,
-                  borderColor: c.edge,
-                  backgroundColor: c.paper,
-                }}
-              >
-                <Palette size={20} color={c.brand} />
-              </View>
-            }
-          />
-        </View>
       )}
       <SidePanel
         title="View code"

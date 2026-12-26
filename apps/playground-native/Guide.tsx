@@ -268,11 +268,11 @@ const guides: Record<keyof typeof rules, Guide> = {
       ],
     ],
     `import { BottomNavigation } from "@luma/native";
-import { Sun, CalendarDays, Inbox, Plus } from "lucide-react-native";
+import { House, Search, UserRound, Plus } from "lucide-react-native";
 
-const icons = { Today: Sun, Week: CalendarDays, Inbox };
+const icons = { Home: House, Search, Profile: UserRound };
 <BottomNavigation
-  options={["Today", "Week", "Inbox"]}
+  options={["Home", "Search", "Profile"]}
   value={page}
   onChange={setPage}
   renderIcon={(name, color) => {
@@ -280,9 +280,9 @@ const icons = { Today: Sun, Week: CalendarDays, Inbox };
     return <Icon size={22} color={color} />;
   }}
   action={{
-    label: "Add task",
+    label: "Add item",
     renderIcon: color => <Plus color={color} />,
-    onPress: openTaskSheet
+    onPress: openSheet
   }}
 />`,
   ),

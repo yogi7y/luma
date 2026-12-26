@@ -10,7 +10,8 @@ import {
   fireEvent,
 } from "@testing-library/react";
 import { Clipboard, Keyboard, useWindowDimensions } from "react-native";
-import { writeLocal } from "../storage";
+import { readLocal, writeLocal } from "../storage";
+import { themeNames } from "@luma/core";
 import App from "../App";
 
 vi.mock("expo-file-system", () => {
@@ -233,31 +234,40 @@ function tap(name: string) {
 for (const theme of ["Sage Light", "Rose Dark"]) {
   function mount() {
     render(<App />);
-    if (theme === "Rose Dark") tap(theme);
-    expect(
-      screen.getByLabelText(theme === "Rose Dark" ? "Sage Light" : "Rose Dark"),
-    ).toBeTruthy();
+    if (theme === "Rose Dark") {
+      tap("Change theme");
+      tap(theme);
+    }
+    expect(screen.getByLabelText("Change theme")).toBeTruthy();
   }
-  it("keeps destinations and task state independent in " + theme, () => {
-    mount();
-    tap("Bottom navigation");
-    tap("Icons only");
-    tap("Four");
-    tap("Starred");
-    tap("Add task");
-    fireEvent.change(current().getByLabelText("Task name"), {
-      target: { value: "Review the plan" },
-    });
-    tap("Add to Starred");
-    expect(current().getByText("Review the plan")).toBeTruthy();
-    tap("Three");
-    expect(current().getByText("Review the proposal")).toBeTruthy();
-    tap("Primary action");
-    expect(current().queryByLabelText("Add task")).toBeNull();
-    tap("Four");
-    tap("Starred");
-    expect(current().getByText("Review the plan")).toBeTruthy();
-  });
+  it(
+    "shows both navigation styles with a shared destination count in " + theme,
+    () => {
+      mount();
+      tap("Bottom navigation");
+      expect(current().getByText("Icons only")).toBeTruthy();
+      expect(current().getByText("Icons and text")).toBeTruthy();
+      expect(current().getAllByLabelText("Home")).toHaveLength(2);
+      expect(current().queryByLabelText("Saved")).toBeNull();
+      tap("Four");
+      expect(current().getAllByLabelText("Saved")).toHaveLength(2);
+      const search = current().getAllByLabelText("Search");
+      fireEvent.click(search[1]);
+      expect(search.map((b) => b.getAttribute("aria-pressed"))).toEqual([
+        "false",
+        "true",
+      ]);
+      const actions = current().getAllByLabelText("Add item");
+      expect(actions).toHaveLength(2);
+      fireEvent.click(actions[1]);
+      tap("Close");
+      tap("Primary action");
+      tap("Three");
+      expect(current().queryByLabelText("Add item")).toBeNull();
+      expect(current().queryByLabelText("Saved")).toBeNull();
+      expect(search[1].getAttribute("aria-pressed")).toBe("true");
+    },
+  );
   it("plays motion examples and copies a color in " + theme, () => {
     mount();
     tap("Motion");
@@ -666,17 +676,24 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     act(() => vi.advanceTimersByTime(3000));
     expect(current().getByText("8 files loaded")).toBeTruthy();
   });
-  it("persists a searchable theme choice in " + theme, () => {
-    mount();
-    tap("Theme");
-    fireEvent.change(current().getByLabelText("Search Theme"), {
-      target: { value: "Graphite" },
-    });
-    tap("Graphite Light");
-    cleanup();
-    render(<App />);
-    expect(screen.getByText("Graphite Light")).toBeTruthy();
-  });
+  it(
+    "offers every theme without resetting the selected tab in " + theme,
+    () => {
+      mount();
+      expect(screen.queryByLabelText("Theme")).toBeNull();
+      tap("Bottom navigation");
+      tap("Four");
+      fireEvent.click(current().getAllByLabelText("Saved")[0]);
+      tap("Change theme");
+      for (const name of themeNames)
+        expect(current().getByText(name)).toBeTruthy();
+      tap("Graphite Light");
+      expect(
+        current().getAllByLabelText("Saved")[0].getAttribute("aria-pressed"),
+      ).toBe("true");
+      expect(readLocal("theme")).toBe(JSON.stringify("Graphite Light"));
+    },
+  );
   it(
     "copies a full source file while keeping the chart period in " + theme,
     () => {
