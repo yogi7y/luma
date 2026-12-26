@@ -30,6 +30,8 @@ function Selection({ index, width }: { index: number; width: number }) {
         bottom: 0,
         width,
         ...corners(30),
+        borderWidth: 2,
+        borderColor: c["selection-indicator"],
         backgroundColor: c["background-selected"],
         transform: [{ translateX: slide.value }],
       }}
@@ -78,7 +80,10 @@ function Destination({
         {labeled && (
           <Text
             kind="label-sm"
-            style={{ color: selected ? c.brand : c.mute, textAlign: "center" }}
+            style={{
+              color: selected ? c["selection-content"] : c.mute,
+              textAlign: "center",
+            }}
           >
             {label}
           </Text>
@@ -133,7 +138,10 @@ export function BottomNavigation<T extends string>({
               label={option}
               selected={option === value}
               labeled={variant === "labeled"}
-              icon={renderIcon(option, option === value ? c.brand : c.mute)}
+              icon={renderIcon(
+                option,
+                option === value ? c["selection-indicator"] : c.mute,
+              )}
               onPress={() => onChange(option)}
             />
           ))}

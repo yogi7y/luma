@@ -204,12 +204,21 @@ export function SegmentedControl<T extends string>({
               minHeight: 44,
               justifyContent: "center",
               alignItems: "center",
-              padding: 8,
-              backgroundColor: v === value ? c.paper : c.soft,
+              padding: 6,
+              borderWidth: 2,
+              borderColor:
+                v === value ? c["selection-indicator"] : "transparent",
+              backgroundColor: v === value ? c["background-selected"] : c.soft,
               opacity: disabled ? 0.5 : 1,
             }}
           >
-            <Text kind="label-md" style={{ textAlign: "center" }}>
+            <Text
+              kind="label-md"
+              style={{
+                textAlign: "center",
+                color: v === value ? c["selection-content"] : c.ink,
+              }}
+            >
               {v}
             </Text>
           </Pressable>
