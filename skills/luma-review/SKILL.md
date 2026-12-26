@@ -1,13 +1,21 @@
 ---
 name: luma-review
-description: Inspect a running Luma interface on web or native mobile, score it against the design reference and verify fixes without editing the app.
+description: Use when assigned by the Luma orchestrator. Audit an existing app before redesign or verify the running implementation against its brief, baseline and Luma references.
 ---
 
 # Review a Luma interface
 
 Review the running app yourself. Leave the implementation untouched. Use reversible test data.
 
-If you built the change, hand the review to a fresh reviewer. For a standalone review, reuse independent QA results for the same revision and flows or ask a separate QA agent for "local UI verification". Use GPT-6.3 Astra at medium effort for delegated work. If the orchestrator assigned the review, get QA evidence through it.
+The reviewer owns the audit and functional QA. Use the `qa` skill when available. Otherwise run the checks below yourself. If you implemented the change, return it to the orchestrator for independent review. Consult [Luma Design](../luma-design/SKILL.md) for visual decisions.
+
+## Audit before a redesign
+
+Run the affected journey on each requested platform before edits. Record the revision, routes, entry points, primary actions, constraints and representative screenshots at known widths, scales and themes. Include keyboard or touch behavior, loading, empty and failure states where applicable.
+
+Trace validation, requests, saved data and retry behavior. For example, interrupt an expense save and check whether the draft survives and retry creates a duplicate. Record existing defects separately from behavior to preserve. Mark unavailable checks as unverified.
+
+Give the orchestrator a baseline with one row per flow covering current behavior, agreed change, matching component, evidence and a repeatable acceptance check. For an audit alone, stop here without editing or scoring a future build. For a redesign, repeat those checks on the revised build and compare matching captures. Skip the baseline for new apps.
 
 ## Enforce the design rules
 
@@ -31,7 +39,7 @@ Cite evidence for each row, even for full marks. Judge the brief and the agreed 
 | Visual hierarchy | 20 | Mark the reading order, primary action and competing actions on a screenshot. |
 | Spacing | 15 | Measure insets, gaps, edges and baselines. |
 | Luma compliance | 15 | Trace Figtree roles, Lucide icons, semantic colors and radii to their definitions. Check rendered contrast. |
-| Functional correctness | 15 | Compare independent QA results with the expected outcome, including recovery. |
+| Functional correctness | 15 | Compare your functional checks with the expected outcome, including recovery. |
 | Motion | 10 | Check timing, interruption, reversal and reduced motion against the reference. |
 | Adaptive layouts | 10 | Test a 14-inch laptop and narrower windows on web. On phones, check safe areas and keyboard overlap. Try long labels and larger text. |
 | Keyboard and accessibility | 5 | Check focus order and return, arrow keys, activation, Escape, accessible names, back navigation, touch targets and gesture alternatives. |
@@ -59,5 +67,3 @@ Apply the first matching rule.
 Report the revision, coverage, evidence and points per row. Give each finding a stable ID, steps to reproduce it, expected and actual results, impact, deduction and smallest useful fix.
 
 For a standalone review, return the findings and stop. During a build, return them to the orchestrator. On each revision, retest open findings and nearby states. Refresh the evidence and rescore. Close a finding only after you verify the fix or reproduce the evidence that disproves it.
-
-For local UI verification, use the QA skill if installed. Otherwise have a separate agent run the requested journey, retry after failure and check nearby flows. Record the build, steps, observed results and any gaps.

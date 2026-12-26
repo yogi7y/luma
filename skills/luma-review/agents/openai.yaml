@@ -1,3 +1,5 @@
 interface:
   display_name: "Luma Review"
-  short_description: "Inspect and score a running interface against Luma"
+  short_description: "Audit existing apps and verify designs and behavior"
+policy:
+  allow_implicit_invocation: false

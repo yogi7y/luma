@@ -1,3 +1,5 @@
 interface:
   display_name: "Luma Build"
   short_description: "Build or migrate a Luma interface on web and native"
+policy:
+  allow_implicit_invocation: false

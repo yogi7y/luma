@@ -1,3 +1,5 @@
 interface:
   display_name: "Luma"
-  short_description: "Plan, build and verify a Luma interface"
+  short_description: "Plan, design, build or review new and existing apps"
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Luma Design"
+  short_description: "Choose Luma styles, controls and interactions"
+policy:
+  allow_implicit_invocation: false

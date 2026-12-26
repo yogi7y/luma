@@ -1,16 +1,18 @@
 ---
 name: luma-build
-description: Implement a Luma screen, migrate an existing flow or fix a review finding in React or React Native.
+description: Use when assigned by the Luma orchestrator. Implement a Luma screen, migrate an existing flow or fix a review finding in React or React Native.
 ---
 
 # Build with Luma
 
-Read the request and spec. If neither names the platform, ask "Desktop web, native mobile, or both?" When the orchestrator assigned the work, send questions through it. Handle both platforms yourself when requested.
+Read the request and spec. If the platform is unclear, ask which platforms to cover. When the orchestrator assigned the work, send questions through it. Handle both platforms yourself when requested.
 
 ## Before editing
 
+Use [Luma Design](../luma-design/SKILL.md) for visual decisions. For other frameworks, map the reference to the project’s own controls and tokens.
+
 - For a new screen, identify the primary action. Use real product labels and representative data.
-- For a migration, run the current flow. Preserve requests, validation, navigation, saved state, recovery and business rules. Flag any conflict with the brief.
+- For a redesign or migration, read the reviewer’s baseline and run the current flow. Preserve requests, validation, navigation, saved state, recovery and business rules. Flag any conflict with the brief.
 - For a bug, reproduce it. If you can't, check the revision and test data before changing code.
 
 Read the [design philosophy](../../DESIGN_PHILOSOPHY.md) and [design rules](../../DESIGN_RULES.md). Record the closest Playground reference sections. If one is missing, ask for a substitute and say what you couldn't check.
