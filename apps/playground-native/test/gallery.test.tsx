@@ -175,16 +175,19 @@ vi.mock("react-native", () => {
       children,
       onPress,
       accessibilityLabel,
+      testID,
       accessibilityState,
       disabled,
     }: PropsWithChildren<{
       onPress: () => void;
       accessibilityLabel?: string;
+      testID?: string;
       accessibilityState?: { selected?: boolean };
       disabled?: boolean;
     }>) => (
       <button
         aria-label={accessibilityLabel}
+        data-testid={testID}
         aria-pressed={accessibilityState?.selected}
         disabled={disabled}
         onClick={onPress}
@@ -240,6 +243,22 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     }
     expect(screen.getByLabelText("Change theme")).toBeTruthy();
   }
+  it("dismisses only the top overlay on a backdrop tap in " + theme, () => {
+    mount();
+    tap("Bottom navigation");
+    tap("Four");
+    tap("Bottom navigation info");
+    fireEvent.click(current().getByTestId("overlay-backdrop"));
+    expect(current().queryByText("Props")).toBeNull();
+    tap("Change theme");
+    fireEvent.click(current().getByTestId("overlay-backdrop"));
+    expect(current().queryByLabelText("Search Change theme")).toBeNull();
+    expect(current().getAllByLabelText("Saved")).toHaveLength(2);
+    fireEvent.click(current().getAllByLabelText("Add item")[0]);
+    expect(current().getByLabelText("Close")).toBeTruthy();
+    fireEvent.click(current().getByTestId("overlay-backdrop"));
+    expect(current().getAllByLabelText("Saved")).toHaveLength(2);
+  });
   it(
     "shows both navigation styles with a shared destination count in " + theme,
     () => {
@@ -969,17 +988,13 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
         expect(title.parentElement?.dataset.direction).toBe("column");
         tap("Dropdown info");
         const close = () => current().getByRole("button", { name: "Close" });
-        for (const action of ["Expand", "Collapse"]) {
-          const button = current().getByRole("button", { name: action });
-          const actions = button.parentElement!.parentElement!;
-          expect(actions.dataset.direction).toBe("column");
-          expect(actions.contains(close())).toBe(true);
-          expect(close().closest("[data-scroll]")).toBeNull();
-          expect(
-            current().getByText("Dropdown").closest("[data-scroll]"),
-          ).toBeTruthy();
-          tap(action);
-        }
+        expect(current().queryByText(/^(Expand|Collapse|Close)$/)).toBeNull();
+        expect(close().closest("[data-scroll]")).toBeNull();
+        expect(
+          current().getByText("Dropdown").closest("[data-scroll]"),
+        ).toBeTruthy();
+        tap("Resize sheet");
+        tap("Resize sheet");
         tap("Close");
         tap("City");
         fireEvent.change(current().getByLabelText("Search City"), {

@@ -69,7 +69,7 @@ export const usage = {
   Dialog:
     "Ask for one focused decision. Keep entered values available after closing.",
   Canvas:
-    "Open supporting content without losing the current screen. Drag the handle or use Expand.",
+    "Open supporting content without losing the current screen. Drag or tap the handle to resize. Tap outside the sheet or use the close icon to dismiss it.",
   Checkbox:
     "Let people choose independent options. A mixed mark means only some items are selected.",
   "Radio group":
