@@ -243,6 +243,22 @@ for (const theme of ["Sage Light", "Rose Dark"]) {
     }
     expect(screen.getByLabelText("Change theme")).toBeTruthy();
   }
+  it(
+    "compares checkbox sizes and keeps settings while inspecting in " + theme,
+    () => {
+      mount();
+      tap("Checkbox");
+      expect(current().getByText("Small · 18 pt")).toBeTruthy();
+      expect(current().getByText("Default · 24 pt")).toBeTruthy();
+      const rows = current().getAllByRole("button", { name: "Weekly digest" });
+      expect(rows).toHaveLength(2);
+      tap("Disabled");
+      tap("Checkbox info");
+      expect(current().getByText("default | small")).toBeTruthy();
+      tap("Close");
+      for (const row of rows) expect(row.hasAttribute("disabled")).toBe(true);
+    },
+  );
   it("dismisses only the top overlay on a backdrop tap in " + theme, () => {
     mount();
     tap("Bottom navigation");

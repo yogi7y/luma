@@ -311,8 +311,12 @@ const icons = { Home: House, Search, Profile: UserRound };
   ),
   Checkbox: guide(
     "Mark a choice or a group of choices.",
-    [...toggle, ["indeterminate", "boolean", "false"]],
-    '<Checkbox label="Select all" checked={all} indeterminate={some} onChange={selectAll} />',
+    [
+      ...toggle,
+      ["size", "default | small", "default"],
+      ["indeterminate", "boolean", "false"],
+    ],
+    '<Checkbox size="small" label="Buy groceries" checked={checked} onChange={setChecked} />',
   ),
   Chip: guide(
     "Toggle a compact filter.",

@@ -71,7 +71,7 @@ export const usage = {
   Canvas:
     "Open supporting content without losing the current screen. Drag or tap the handle to resize. Tap outside the sheet or use the close icon to dismiss it.",
   Checkbox:
-    "Let people choose independent options. A mixed mark means only some items are selected.",
+    "Use Small for dense lists. Both sizes keep a 48 pt minimum touch target. A mixed mark means only some items are selected.",
   "Radio group":
     "Show mutually exclusive choices when the whole set fits on screen.",
   Slider:
@@ -132,31 +132,57 @@ export function ControlDemo({ name }: { name: string }) {
     case "Checkbox":
       return (
         <>
-          <Checkbox
-            label="Email updates"
-            checked={updates}
-            onChange={subscribe}
-            disabled={disabled}
-          />
-          <Checkbox
-            label="Weekly digest"
-            checked={digest}
-            onChange={weekly}
-            disabled={disabled}
-          />
-          <Checkbox label="Required" checked disabled onChange={() => {}} />
-          <Checkbox
-            label="Select all files"
-            checked={checked}
-            disabled={disabled}
-            indeterminate={mixed}
-            onChange={(v) => {
-              mix(false);
-              check(v);
-            }}
-          />
-          <Switch label="Mixed state" value={mixed} onChange={mix} />
-          {settings}
+          {(["default", "small"] as const).map((size) => (
+            <Stack key={size} gap={8}>
+              <Text kind="heading-sm" accessibilityRole="header">
+                {size === "small" ? "Small · 18 pt" : "Default · 24 pt"}
+              </Text>
+              <Stack gap={0}>
+                <Checkbox
+                  size={size}
+                  label="Email updates"
+                  checked={updates}
+                  onChange={subscribe}
+                  disabled={disabled}
+                />
+                <Checkbox
+                  size={size}
+                  label="Weekly digest"
+                  checked={digest}
+                  onChange={weekly}
+                  disabled={disabled}
+                />
+                <Checkbox
+                  size={size}
+                  label="Select all files"
+                  checked={checked}
+                  disabled={disabled}
+                  indeterminate={mixed}
+                  onChange={(v) => {
+                    mix(false);
+                    check(v);
+                  }}
+                />
+                <Checkbox
+                  size={size}
+                  label="Required"
+                  checked
+                  disabled
+                  onChange={() => {}}
+                />
+              </Stack>
+            </Stack>
+          ))}
+          <Stack gap={4}>
+            <Text kind="heading-sm" accessibilityRole="header">
+              Settings
+            </Text>
+            <Text kind="caption">
+              Both sizes share the same selections for comparison.
+            </Text>
+            <Switch label="Mixed state" value={mixed} onChange={mix} />
+            {settings}
+          </Stack>
         </>
       );
     case "Radio group":

@@ -44,8 +44,11 @@ export function Checkbox({
   onChange,
   disabled,
   indeterminate,
-}: Toggle & { indeterminate?: boolean }) {
+  size = "default",
+}: Toggle & { indeterminate?: boolean; size?: "small" | "default" }) {
   const c = useColors(),
+    small = size === "small",
+    side = small ? 18 : 24,
     mark = checked || indeterminate,
     Icon = indeterminate ? Minus : Check;
   return (
@@ -58,7 +61,9 @@ export function Checkbox({
       disabled={disabled}
       onPress={() => onChange(!checked)}
       style={{
+        minWidth: 48,
         minHeight: 48,
+        flexShrink: 0,
         flexDirection: "row",
         alignItems: "center",
         gap: 12,
@@ -67,18 +72,18 @@ export function Checkbox({
     >
       <View
         style={{
-          width: 24,
-          height: 24,
-          borderCurve: "continuous",
-          borderRadius: 6,
-          borderWidth: 2,
+          width: side,
+          height: side,
+          flexShrink: 0,
+          ...corners(small ? 4 : 6),
+          borderWidth: small ? 1.5 : 2,
           borderColor: mark ? c.brand : c.line,
           backgroundColor: mark ? c.brand : c.paper,
           alignItems: "center",
           justifyContent: "center",
         }}
       >
-        {mark && <Icon color={c.on} size={18} strokeWidth={3} />}
+        {mark && <Icon color={c.on} size={small ? 14 : 18} strokeWidth={3} />}
       </View>
       <Text style={{ flex: 1 }}>{label}</Text>
     </Pressable>
